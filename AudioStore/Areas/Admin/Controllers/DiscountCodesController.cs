@@ -19,7 +19,7 @@ namespace AudioStore.Areas.Admin.Controllers
         {
             if (!CheckAdmin()) return RedirectToAction("Login", "Account", new { area = "" });
             // Sắp xếp theo Code thay vì DiscountID
-            var list = db.DiscountCodes.OrderByDescending(d => d.Code).ToList();
+            var list = db.DiscountCodes.Where(d => d.IsActive == true).OrderByDescending(d => d.Code).ToList();
             return View(list);
         }
 
@@ -60,7 +60,16 @@ namespace AudioStore.Areas.Admin.Controllers
             var item = db.DiscountCodes.Find(id);
             if (item != null)
             {
-                db.DiscountCodes.Remove(item);
+                if (db.Orders.Any(o => o.DiscountCode == id))
+                {
+                    item.IsActive = false;
+                    TempData["SuccessMessage"] = "Mã giảm giá đã được sử dụng trong đơn hàng nên đã được vô hiệu hóa và ẩn khỏi danh sách.";
+                }
+                else
+                {
+                    db.DiscountCodes.Remove(item);
+                    TempData["SuccessMessage"] = "Đã xóa mã giảm giá thành công.";
+                }
                 db.SaveChanges();
             }
             return RedirectToAction("Index");
