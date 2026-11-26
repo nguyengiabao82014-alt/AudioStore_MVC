@@ -1,9 +1,108 @@
 ﻿@{
-    ViewBag.Title = "About";
+    ViewBag.Title = "Giới thiệu về hệ thống";
 }
-<main aria-labelledby="title">
-    <h2 id="title">@ViewBag.Title.</h2>
-    <h3>@ViewBag.Message</h3>
 
-    <p>Use this area to provide additional information.</p>
-</main>
+<div class="container my-4">
+    <!-- BREADCRUMB -->
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb bg-white p-3 rounded shadow-sm small mb-0">
+            <li class="breadcrumb-item"><a href="@Url.Action("Index", "Home")" class="text-decoration-none">Trang chủ</a></li>
+            <li class="breadcrumb-item active fw-bold text-dark" aria-current="page">Giới thiệu về hệ thống</li>
+        </ol>
+    </nav>
+
+    <!-- BANNER GIỚI THIỆU -->
+    <div class="rounded-4 shadow-sm p-4 p-lg-5 mb-4 text-white" style="background: linear-gradient(135deg, #131921 0%, #232f3e 100%);">
+        <span class="badge rounded-pill px-3 py-2 fw-bold mb-3" style="background-color: #ffbd00; color: #131921;">
+            HỆ THỐNG PHÂN PHỐI ÂM THANH CHÍNH HÃNG
+        </span>
+        <h2 class="fw-bold mb-2">Về Hệ Thống <span style="color: #ffbd00;">Audio Store (PGI)</span></h2>
+        <p class="text-light opacity-75 mb-0" style="max-width: 780px; line-height: 1.7;">
+            Audio Store trực thuộc Công ty TNHH Real Men (PGI), là nền tảng thương mại điện tử chuyên cung cấp các thiết bị âm thanh chính hãng cao cấp từ những thương hiệu danh tiếng thế giới như <strong>Marshall, JBL, Sony, Harman Kardon</strong>.
+        </p>
+    </div>
+
+    <!-- NỘI DUNG CHI TIẾT -->
+    <div class="row g-4 mb-4">
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
+                <h5 class="fw-bold text-dark border-bottom pb-2 mb-3">🎧 Sứ mệnh &amp; Danh mục sản phẩm</h5>
+                <p class="text-secondary" style="line-height: 1.8;">
+                    Với mục tiêu mang trải nghiệm âm thanh chuẩn mực đến từng không gian sống, làm việc và giải trí, hệ thống Audio Store được xây dựng tối ưu giúp khách hàng dễ dàng tra cứu thông số kỹ thuật, theo dõi video trải nghiệm thực tế và đặt mua trực tuyến nhanh chóng.
+                </p>
+                <p class="text-secondary mb-3" style="line-height: 1.8;">
+                    Hệ thống hiện phân phối đa dạng các dòng sản phẩm chính hãng:
+                </p>
+                <div class="row g-3">
+                    <div class="col-sm-6">
+                        <div class="p-3 rounded-3 bg-light border h-100">
+                            <div class="fw-bold text-dark mb-1">🔊 Loa Di Động &amp; PartyBox</div>
+                            <div class="small text-muted">Loa Bluetooth xách tay chống nước, loa tiệc tùng công suất lớn tích hợp đèn LED.</div>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="p-3 rounded-3 bg-light border h-100">
+                            <div class="fw-bold text-dark mb-1">📺 Hệ Thống Soundbar</div>
+                            <div class="small text-muted">Loa thanh rạp chiếu phim tại gia hỗ trợ âm thanh vòm Dolby Atmos / DTS:X.</div>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="p-3 rounded-3 bg-light border h-100">
+                            <div class="fw-bold text-dark mb-1">🎧 Tai Nghe Over-ear &amp; In-ear</div>
+                            <div class="small text-muted">Tai nghe chụp tai cổ điển, tai nghe không dây chống ồn chủ động ANC thế hệ mới.</div>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="p-3 rounded-3 bg-light border h-100">
+                            <div class="fw-bold text-dark mb-1">🎙️ Micro Thu Âm &amp; Karaoke</div>
+                            <div class="small text-muted">Micro Condenser phòng thu chuyên nghiệp, micro livestream USB và micro không dây.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
+                <h5 class="fw-bold text-dark border-bottom pb-2 mb-3">🛡️ Cam kết chất lượng</h5>
+                <ul class="list-unstyled d-flex flex-column gap-3 small mb-4">
+                    <li class="d-flex gap-2">
+                        <span class="text-success fw-bold">✔</span>
+                        <span><strong>100% Chính hãng:</strong> Đầy đủ tem nhãn, chứng từ nguồn gốc và bảo hành chính hãng 12 tháng.</span>
+                    </li>
+                    <li class="d-flex gap-2">
+                        <span class="text-success fw-bold">✔</span>
+                        <span><strong>Đổi trả linh hoạt:</strong> Hỗ trợ 1 đổi 1 trong vòng 15 ngày đầu nếu phát sinh lỗi từ nhà sản xuất.</span>
+                    </li>
+                    <li class="d-flex gap-2">
+                        <span class="text-success fw-bold">✔</span>
+                        <span><strong>Giao hàng toàn quốc:</strong> Đóng gói chống sốc tiêu chuẩn, kiểm tra hàng trước khi thanh toán.</span>
+                    </li>
+                    <li class="d-flex gap-2">
+                        <span class="text-success fw-bold">✔</span>
+                        <span><strong>Hỗ trợ tận tâm:</strong> Đội ngũ tư vấn kỹ thuật âm thanh trực tuyến qua Zalo và Hotline.</span>
+                    </li>
+                </ul>
+
+                <div class="p-3 rounded-3 mt-auto" style="background-color: #fef8f2; border-left: 4px solid #ffbd00;">
+                    <div class="fw-bold text-dark small mb-1">📍 Văn phòng &amp; Showroom</div>
+                    <div class="small text-muted mb-1">10 Trịnh Văn Cấn, P. Bến Thành, TP.HCM</div>
+                    <div class="small text-muted mb-2">5-7 Đường D52, P. Bảy Hiền, TP.HCM</div>
+                    <div class="small fw-bold text-danger">Hotline: 093 219 2648 - 028 6299 0552</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="d-flex flex-wrap gap-2">
+        <a href="@Url.Action("Index", "Home")" class="btn btn-warning fw-bold text-dark px-4 rounded-pill">
+            &larr; Quay về Trang chủ
+        </a>
+        <a href="@Url.Action("Search", "Home")" class="btn btn-outline-dark fw-semibold px-4 rounded-pill">
+            Khám phá sản phẩm
+        </a>
+        <a href="@Url.Action("Contact", "Home")" class="btn btn-outline-secondary fw-semibold px-4 rounded-pill">
+            Xem hướng dẫn mua hàng &rarr;
+        </a>
+    </div>
+</div>

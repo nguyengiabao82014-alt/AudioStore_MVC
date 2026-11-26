@@ -2,6 +2,8 @@
 @{
     var cart = Session["Cart"] as List<CartItem>;
     int totalCartItems = cart != null ? cart.Sum(c => c.Quantity) : 0;
+    string currentSearchKeyword = (ViewBag.Keyword as string) ?? Request.Unvalidated.QueryString["keyword"] ?? "";
+    string currentSearchCategory = Request.Unvalidated.QueryString["categoryId"] ?? "";
 
     List<Categories> navCategories = new List<Categories>();
     List<Brands> navBrands = new List<Brands>();
@@ -45,7 +47,6 @@
             flex: 1;
         }
 
-        /* 1. MAIN HEADER CHUẨN AMAZON */
         .main-header {
             background-color: #131921;
             color: #ffffff;
@@ -90,7 +91,6 @@
             margin-top: -3px;
         }
 
-        /* THANH SEARCH HOẠT ĐỘNG 100% */
         .search-container {
             display: flex;
             flex: 1;
@@ -198,7 +198,6 @@
             font-weight: 800;
         }
 
-        /* 2. SUB-HEADER & MENU XỔ XUỐNG "ALL" TỪ SQL */
         .sub-header {
             background-color: #232f3e;
             color: #ffffff;
@@ -225,7 +224,6 @@
                     color: #ffbd00;
                 }
 
-        /* DROPDOWN MENU ALL */
         .all-menu-wrapper {
             position: relative;
             display: inline-block;
@@ -301,7 +299,6 @@
             margin: 8px 0;
         }
 
-        /* 3. BONG BÓNG TƯ VẤN TRỰC TUYẾN (ZALO / SĐT) */
         .floating-support {
             position: fixed;
             bottom: 24px;
@@ -341,7 +338,23 @@
             background: linear-gradient(135deg, #e52d27, #b31217);
         }
 
-        /* 4. FOOTER */
+        .cart-toast-popup {
+            position: fixed;
+            top: 84px;
+            right: 24px;
+            z-index: 9999;
+            background-color: #131921;
+            color: #ffffff;
+            border-left: 4px solid #ffbd00;
+            padding: 12px 18px;
+            border-radius: 8px;
+            font-size: 13.5px;
+            font-weight: 600;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.28);
+            display: none;
+            max-width: 340px;
+        }
+
         footer {
             background-color: #232f3e;
             color: #ffffff;
@@ -377,25 +390,23 @@
 </head>
 
 <body>
-    <!-- ================= MAIN HEADER ================= -->
     <header class="main-header">
         <a href="@Url.Action("Index", "Home", new { area = "" })" class="logo-box">
             <div class="logo-text">Audio<span>Store</span></div>
             <div class="logo-curve"></div>
         </a>
 
-        <!-- FORM TÌM KIẾM GỬI THẲNG VỀ HOME/SEARCH -->
         <form action="@Url.Action("Search", "Home", new { area = "" })" method="get" class="search-container">
             <select name="categoryId" class="search-category">
                 <option value="">Tất cả danh mục</option>
                 @foreach (var cat in navCategories)
                 {
-                    <option value="@cat.CategoryID" @(Request.QueryString["categoryId"] == cat.CategoryID.ToString() ? "selected" : "")>
+                    <option value="@cat.CategoryID" @(currentSearchCategory == cat.CategoryID.ToString() ? "selected" : "")>
                         @cat.CategoryName
                     </option>
                 }
             </select>
-            <input type="text" name="keyword" class="search-input" value="@Request.QueryString["keyword"]" placeholder="Tìm kiếm thiết bị âm thanh, loa, tai nghe, micro..." autocomplete="off" />
+            <input type="text" name="keyword" maxlength="100" class="search-input" value="@currentSearchKeyword" placeholder="Tìm kiếm thiết bị âm thanh, loa, tai nghe, micro..." autocomplete="off" />
             <button type="submit" class="search-btn" title="Tìm kiếm">🔍</button>
         </form>
 
@@ -432,19 +443,17 @@
                 </a>
             }
 
-            <!-- NÚT LỊCH SỬ ĐƠN HÀNG ĐÃ ĐẶT (ĐẶT Ở CUỐI CÙNG TRƯỚC GIỎ HÀNG) -->
             <a href="@Url.Action("OrderHistory", "Account", new { area = "" })" class="nav-item-link" style="color: #ffbd00; border: 1px dashed #ffbd00;">
                 📦 Đơn hàng
                 <strong>Lịch sử đặt</strong>
             </a>
 
             <a href="@Url.Action("Index", "Cart", new { area = "" })" class="cart-box">
-                🛒 Giỏ hàng <span class="cart-count">(@totalCartItems)</span>
+                🛒 Giỏ hàng <span id="cart-count" class="cart-count">(@totalCartItems)</span>
             </a>
         </div>
     </header>
 
-    <!-- ================= SUB-HEADER (MENU ALL ĐỔ DỮ LIỆU TỪ SQL) ================= -->
     <nav class="sub-header">
         <div class="all-menu-wrapper">
             <button type="button" class="all-menu-btn">
@@ -491,12 +500,12 @@
         <a href="@Url.Action("Search", "Home", new { area = "", sortOrder = "price_asc" })">🔥 Khuyến Mãi Tốt</a>
     </nav>
 
-    <!-- ================= MAIN BODY ================= -->
     <main>
         @RenderBody()
     </main>
 
-    <!-- ================= BONG BÓNG TƯ VẤN TRỰC TUYẾN (ZALO / HOTLINE) ================= -->
+    <div id="cart-toast" class="cart-toast-popup"></div>
+
     <div class="floating-support">
         <a href="https://zalo.me/0901234567" target="_blank" rel="noopener noreferrer" class="support-bubble bubble-zalo" title="Chat Zalo tư vấn âm thanh">
             <span>💬 Chat Zalo Tư Vấn</span>
@@ -506,9 +515,7 @@
         </a>
     </div>
 
-    <!-- ================= CHÂN TRANG (FOOTER) PHONG PHÚ & PHỦ KÍN ================= -->
     <footer style="background-color: #1a222d; color: #b0c0d0; margin-top: 60px; font-size: 13px; line-height: 1.6;">
-        <!-- DẢI ĐĂNG KÝ NHẬN TIN (TĨNH, KHÔNG NÚT BẤM GÂY LỖI) -->
         <div style="background-color: #111720; padding: 22px 20px; border-bottom: 1px solid #2a3545;">
             <div class="container d-flex flex-column flex-md-row justify-content-between align-items-center gap-3">
                 <div class="d-flex align-items-center gap-3 text-white">
@@ -524,10 +531,8 @@
             </div>
         </div>
 
-        <!-- NỘI DUNG CHÍNH CỦA CHÂN TRANG -->
         <div class="container py-5">
             <div class="row g-4">
-                <!-- CỘT 1: THÔNG TIN CÔNG TY & ĐỊA CHỈ -->
                 <div class="col-lg-4 col-md-6">
                     <h5 class="fw-bold text-warning mb-3" style="letter-spacing: -0.5px;">AUDIO STORE (PGI)</h5>
                     <p class="text-white small fw-bold mb-2">Công ty TNHH Real Men (PGI)</p>
@@ -548,19 +553,16 @@
                     </div>
                 </div>
 
-                <!-- CỘT 2: HỖ TRỢ KHÁCH HÀNG -->
                 <div class="col-lg-2 col-md-6">
                     <h6 class="fw-bold text-white mb-3 border-bottom border-secondary pb-2">Hỗ trợ khách hàng</h6>
                     <ul class="list-unstyled d-flex flex-column gap-2 small">
-                        <li><a href="@Url.Action("Index", "Home", new { area = "" })" class="text-decoration-none text-white-50 hover-light">Giới thiệu về hệ thống</a></li>
+                        <li><a href="@Url.Action("About", "Home", new { area = "" })" class="text-decoration-none text-white-50 hover-light">Giới thiệu về hệ thống</a></li>
                         <li><a href="@Url.Action("Login", "Account", new { area = "" })" class="text-decoration-none text-white-50 hover-light">Đăng nhập thành viên</a></li>
                         <li><a href="@Url.Action("Index", "Cart", new { area = "" })" class="text-decoration-none text-white-50 hover-light">Giỏ hàng của tôi</a></li>
-                        <li><a href="@Url.Action("Search", "Home", new { area = "" })" class="text-decoration-none text-white-50 hover-light">Hướng dẫn mua hàng</a></li>
-                        <li><a href="@Url.Action("Search", "Home", new { area = "", isPromotion = true })" class="text-decoration-none text-white-50 hover-light">Tra cứu khuyến mãi</a></li>
+                        <li><a href="@Url.Action("Contact", "Home", new { area = "" })" class="text-decoration-none text-white-50 hover-light">Hướng dẫn mua hàng</a></li>
                     </ul>
                 </div>
 
-                <!-- CỘT 3: CHÍNH SÁCH & BẢO HÀNH -->
                 <div class="col-lg-3 col-md-6">
                     <h6 class="fw-bold text-white mb-3 border-bottom border-secondary pb-2">Chính sách &amp; Quy định</h6>
                     <ul class="list-unstyled d-flex flex-column gap-2 small">
@@ -572,7 +574,6 @@
                     </ul>
                 </div>
 
-                <!-- CỘT 4: THANH TOÁN & CHỨNG NHẬN -->
                 <div class="col-lg-3 col-md-6">
                     <h6 class="fw-bold text-white mb-3 border-bottom border-secondary pb-2">Phương thức thanh toán</h6>
                     <div class="d-flex flex-wrap gap-2 mb-4">
@@ -591,7 +592,6 @@
             </div>
         </div>
 
-        <!-- DẢI BẢN QUYỀN CUỐI CÙNG -->
         <div style="background-color: #111720; padding: 18px 20px; border-top: 1px solid #2a3545; text-align: center;">
             <div class="container text-white-50 small">
                 <p class="mb-1">&copy; @DateTime.Now.Year Bản quyền thuộc về Nhóm 9 - Dự án AudioStore_MVC. Mọi quyền được bảo lưu.</p>
@@ -599,7 +599,6 @@
             </div>
         </div>
 
-        <!-- NÚT VỀ ĐẦU TRANG (TĨNH, THUẦN CSS/HTML AN TOÀN) -->
         <a href="#" class="back-to-top text-center" style="display: block; background-color: #2a3545; color: #fff; padding: 12px 0; text-decoration: none; font-weight: 600; font-size: 12px;">
             ▲ QUAY LẠI ĐẦU TRANG
         </a>
@@ -613,6 +612,60 @@
 
     @Scripts.Render("~/bundles/jquery")
     @Scripts.Render("~/bundles/bootstrap")
+    <script>
+        $(function () {
+            var toastTimer = null;
+
+            function showCartToast(message) {
+                var $toast = $('#cart-toast');
+                $toast.text('✔ ' + message).stop(true, true).fadeIn(180);
+                if (toastTimer) clearTimeout(toastTimer);
+                toastTimer = setTimeout(function () {
+                    $toast.fadeOut(250);
+                }, 2500);
+            }
+
+            $(document).on('click', 'a[href*="/Cart/AddToCart"], a[href*="/cart/addtocart"]', function (e) {
+                e.preventDefault();
+                var $btn = $(this);
+                var url = $btn.attr('href');
+                if (!url || $btn.data('loading')) return;
+
+                $btn.data('loading', true);
+
+                $.ajax({
+                    url: url,
+                    type: 'POST',
+                    dataType: 'json',
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                    success: function (res) {
+                        if (!res) {
+                            window.location.href = url;
+                            return;
+                        }
+                        if (res.requireLogin && res.loginUrl) {
+                            window.location.href = res.loginUrl;
+                            return;
+                        }
+                        if (typeof res.totalItems !== 'undefined') {
+                            $('#cart-count').text('(' + res.totalItems + ')');
+                        }
+                        if (res.success) {
+                            showCartToast(res.message || 'Đã thêm sản phẩm vào giỏ hàng!');
+                        } else if (res.message) {
+                            alert(res.message);
+                        }
+                    },
+                    error: function () {
+                        window.location.href = url;
+                    },
+                    complete: function () {
+                        $btn.data('loading', false);
+                    }
+                });
+            });
+        });
+    </script>
     @RenderSection("scripts", required: false)
 </body>
 </html>

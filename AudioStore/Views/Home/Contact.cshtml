@@ -1,19 +1,121 @@
 ﻿@{
-    ViewBag.Title = "Contact";
+    ViewBag.Title = "Hướng dẫn mua hàng";
 }
-<main aria-labelledby="title">
-    <h2 id="title">@ViewBag.Title.</h2>
-    <h3>@ViewBag.Message</h3>
 
-    <address>
-        One Microsoft Way<br />
-        Redmond, WA 98052-6399<br />
-        <abbr title="Phone">P:</abbr>
-        425.555.0100
-    </address>
+<div class="container my-4">
+    <!-- BREADCRUMB -->
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb bg-white p-3 rounded shadow-sm small mb-0">
+            <li class="breadcrumb-item"><a href="@Url.Action("Index", "Home")" class="text-decoration-none">Trang chủ</a></li>
+            <li class="breadcrumb-item active fw-bold text-dark" aria-current="page">Hướng dẫn mua hàng</li>
+        </ol>
+    </nav>
 
-    <address>
-        <strong>Support:</strong>   <a href="mailto:Support@example.com">Support@example.com</a><br />
-        <strong>Marketing:</strong> <a href="mailto:Marketing@example.com">Marketing@example.com</a>
-    </address>
-</main>
+    <!-- BANNER TIÊU ĐỀ -->
+    <div class="rounded-4 shadow-sm p-4 p-lg-5 mb-4 text-white" style="background: linear-gradient(135deg, #131921 0%, #232f3e 100%);">
+        <span class="badge rounded-pill px-3 py-2 fw-bold mb-3" style="background-color: #ffbd00; color: #131921;">
+            HỖ TRỢ KHÁCH HÀNG
+        </span>
+        <h2 class="fw-bold mb-2">Hướng Dẫn Đặt Hàng Trực Tuyến Tại <span style="color: #ffbd00;">Audio Store</span></h2>
+        <p class="text-light opacity-75 mb-0" style="max-width: 760px; line-height: 1.7;">
+            Chỉ với 5 bước đơn giản dưới đây, bạn có thể dễ dàng lựa chọn thiết bị âm thanh phù hợp, áp dụng mã ưu đãi và theo dõi đơn hàng ngay trên hệ thống.
+        </p>
+    </div>
+
+    <!-- CÁC BƯỚC ĐẶT HÀNG -->
+    <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+        <h5 class="fw-bold text-dark border-bottom pb-2 mb-4">🛒 Quy trình 5 bước mua hàng nhanh chóng</h5>
+
+        <div class="d-flex flex-column gap-3">
+            <div class="p-3 rounded-3 bg-light border d-flex align-items-start gap-3">
+                <span class="badge bg-dark text-warning fs-6 px-3 py-2 rounded-pill">Bước 1</span>
+                <div>
+                    <h6 class="fw-bold text-dark mb-1">Tìm kiếm và lọc sản phẩm mong muốn</h6>
+                    <p class="small text-secondary mb-0">
+                        Nhập tên sản phẩm hoặc thương hiệu (<em>Marshall, JBL, Sony, Harman Kardon...</em>) vào thanh tìm kiếm trên đầu trang, hoặc sử dụng bộ lọc theo <strong>Danh mục</strong>, <strong>Chuẩn kết nối (Không dây / Có dây)</strong> và <strong>Khoảng giá</strong> để chọn nhanh thiết bị phù hợp.
+                    </p>
+                </div>
+            </div>
+
+            <div class="p-3 rounded-3 bg-light border d-flex align-items-start gap-3">
+                <span class="badge bg-dark text-warning fs-6 px-3 py-2 rounded-pill">Bước 2</span>
+                <div>
+                    <h6 class="fw-bold text-dark mb-1">Xem chi tiết thông số &amp; chọn hình thức mua</h6>
+                    <p class="small text-secondary mb-0">
+                        Nhấn vào sản phẩm để xem hình ảnh, thông số kỹ thuật, tình trạng tồn kho và video trải nghiệm. Tại đây bạn có thể bấm <strong>“Thêm vào giỏ hàng”</strong> để tiếp tục chọn thêm sản phẩm khác, hoặc bấm <strong>“Thanh toán”</strong> để tiến hành đặt mua ngay sản phẩm đó.
+                    </p>
+                </div>
+            </div>
+
+            <div class="p-3 rounded-3 bg-light border d-flex align-items-start gap-3">
+                <span class="badge bg-dark text-warning fs-6 px-3 py-2 rounded-pill">Bước 3</span>
+                <div>
+                    <h6 class="fw-bold text-dark mb-1">Đăng nhập hoặc đăng ký tài khoản thành viên</h6>
+                    <p class="small text-secondary mb-0">
+                        Hệ thống yêu cầu đăng nhập tài khoản khách hàng trước khi thêm giỏ hàng và đặt mua nhằm lưu trữ thông tin giao nhận, áp dụng mã giảm giá và giúp bạn tra cứu lịch sử đơn hàng bất cứ lúc nào.
+                    </p>
+                </div>
+            </div>
+
+            <div class="p-3 rounded-3 bg-light border d-flex align-items-start gap-3">
+                <span class="badge bg-dark text-warning fs-6 px-3 py-2 rounded-pill">Bước 4</span>
+                <div>
+                    <h6 class="fw-bold text-dark mb-1">Kiểm tra giỏ hàng, nhập mã giảm giá &amp; thông tin giao hàng</h6>
+                    <p class="small text-secondary mb-0">
+                        Vào mục <strong>Giỏ hàng</strong> ở góc trên bên phải để kiểm tra lại số lượng sản phẩm, sau đó nhấn <strong>“Tiến hành thanh toán”</strong>. Điền đầy đủ <strong>Họ tên, Số điện thoại, Địa chỉ nhận hàng</strong>, nhập mã voucher (nếu có) và chọn phương thức thanh toán (<strong>COD - Thanh toán khi nhận hàng</strong> hoặc thanh toán điện tử).
+                    </p>
+                </div>
+            </div>
+
+            <div class="p-3 rounded-3 bg-light border d-flex align-items-start gap-3">
+                <span class="badge bg-dark text-warning fs-6 px-3 py-2 rounded-pill">Bước 5</span>
+                <div>
+                    <h6 class="fw-bold text-dark mb-1">Hoàn tất đặt hàng &amp; theo dõi trạng thái đơn</h6>
+                    <p class="small text-secondary mb-0">
+                        Sau khi nhấn xác nhận đặt hàng thành công, bạn có thể vào mục <strong>📦 Đơn hàng &rarr; Lịch sử đặt</strong> trên thanh điều hướng để kiểm tra chi tiết đơn hàng và trạng thái xử lý từ cửa hàng.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- LƯU Ý & KÊNH HỖ TRỢ -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-6">
+            <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
+                <h6 class="fw-bold text-dark border-bottom pb-2 mb-3">📌 Lưu ý khi nhận hàng &amp; bảo hành</h6>
+                <ul class="small text-secondary d-flex flex-column gap-2 mb-0 ps-3">
+                    <li>Quý khách được kiểm tra ngoại quan hộp và tem niêm phong trước khi thanh toán đơn hàng COD.</li>
+                    <li>Tất cả thiết bị âm thanh đều được hưởng chế độ <strong>bảo hành chính hãng 12 tháng</strong> và <strong>đổi mới trong 15 ngày</strong> nếu có lỗi kỹ thuật từ nhà sản xuất.</li>
+                    <li>Vui lòng giữ lại thông tin đơn hàng trên hệ thống hoặc số điện thoại đặt hàng để được tra cứu bảo hành nhanh nhất.</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
+                <h6 class="fw-bold text-dark border-bottom pb-2 mb-3">📞 Cần hỗ trợ đặt hàng nhanh?</h6>
+                <p class="small text-secondary mb-3">
+                    Nếu gặp khó khăn trong quá trình thao tác đặt hàng hoặc cần tư vấn phối ghép thiết bị âm thanh, vui lòng liên hệ trực tiếp với đội ngũ hỗ trợ:
+                </p>
+                <div class="small d-flex flex-column gap-2">
+                    <div><strong>Hotline tư vấn:</strong> <span class="text-danger fw-bold">093 219 2648 - 028 6299 0552</span></div>
+                    <div><strong>Email hỗ trợ:</strong> info@audiostore.vn</div>
+                    <div><strong>Thời gian làm việc:</strong> Thứ 2 – Thứ 7 (08:30 – 18:00)</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="d-flex flex-wrap gap-2">
+        <a href="@Url.Action("Index", "Home")" class="btn btn-warning fw-bold text-dark px-4 rounded-pill">
+            &larr; Quay về Trang chủ
+        </a>
+        <a href="@Url.Action("Search", "Home")" class="btn btn-outline-dark fw-semibold px-4 rounded-pill">
+            Bắt đầu mua sắm ngay
+        </a>
+        <a href="@Url.Action("About", "Home")" class="btn btn-outline-secondary fw-semibold px-4 rounded-pill">
+            Giới thiệu về hệ thống &rarr;
+        </a>
+    </div>
+</div>

@@ -11,9 +11,6 @@ namespace AudioStore.Controllers
     {
         private DB_AudioStoreEntities db = new DB_AudioStoreEntities();
 
-        // ====================================================================
-        // HÀM KIỂM TRA ĐĂNG NHẬP & KIỂM TRA QUYỀN ADMIN
-        // ====================================================================
         private bool CheckLogin()
         {
             return Session["User"] != null;
@@ -71,9 +68,6 @@ namespace AudioStore.Controllers
             return firstImg;
         }
 
-        // ====================================================================
-        // PHẦN 1: QUẢN LÝ GIỎ HÀNG (SESSION["Cart"] & SESSION["CheckoutNow"])
-        // ====================================================================
         private List<CartItem> GetCart()
         {
             var cart = Session["Cart"] as List<CartItem>;
@@ -85,7 +79,6 @@ namespace AudioStore.Controllers
             return cart;
         }
 
-        // Trang hiển thị Giỏ hàng chung
         public ActionResult Index()
         {
             if (!CheckLogin())
@@ -93,13 +86,10 @@ namespace AudioStore.Controllers
                 return View(new List<CartItem>());
             }
 
-            // Khi khách vào xem Giỏ hàng chung, xóa phiên Mua ngay tạm thời (nếu có)
-            // để khi bấm "Tiến hành thanh toán" sẽ thanh toán đúng Giỏ hàng chung
             Session["CheckoutNow"] = null;
 
             var cart = GetCart();
 
-            // Đồng bộ lại tồn kho thực tế cho các sản phẩm trong giỏ
             var stockDict = new Dictionary<int, int>();
             foreach (var item in cart.ToList())
             {
@@ -123,15 +113,27 @@ namespace AudioStore.Controllers
             return View(cart);
         }
 
-        // Thêm sản phẩm vào giỏ hàng (Giữ khách ở lại trang hiện tại bằng UrlReferrer)
         public ActionResult AddToCart(int id, int quantity = 1)
         {
-            if (!CheckLogin()) return RedirectToAction("Login", "Account");
+            bool isAjax = Request.IsAjaxRequest();
 
-            // CHẶN ADMIN ĐẶT HÀNG
+            if (!CheckLogin())
+            {
+                if (isAjax)
+                {
+                    return Json(new { success = false, requireLogin = true, loginUrl = Url.Action("Login", "Account") }, JsonRequestBehavior.AllowGet);
+                }
+                return RedirectToAction("Login", "Account");
+            }
+
             if (IsAdmin())
             {
-                return AlertAndRedirectBack("Tài khoản Quản trị viên (Admin) không được phép mua hoặc đặt hàng!");
+                string adminMsg = "Tài khoản Quản trị viên (Admin) không được phép mua hoặc đặt hàng!";
+                if (isAjax)
+                {
+                    return Json(new { success = false, message = adminMsg }, JsonRequestBehavior.AllowGet);
+                }
+                return AlertAndRedirectBack(adminMsg);
             }
 
             if (quantity < 1) quantity = 1;
@@ -139,13 +141,23 @@ namespace AudioStore.Controllers
             var product = db.Products.FirstOrDefault(p => p.ProductID == id && p.IsActive == true);
             if (product == null)
             {
-                return AlertAndRedirectBack("Sản phẩm không tồn tại hoặc đã ngừng kinh doanh!");
+                string notFoundMsg = "Sản phẩm không tồn tại hoặc đã ngừng kinh doanh!";
+                if (isAjax)
+                {
+                    return Json(new { success = false, message = notFoundMsg }, JsonRequestBehavior.AllowGet);
+                }
+                return AlertAndRedirectBack(notFoundMsg);
             }
 
             int stock = product.StockQuantity ?? 0;
             if (stock <= 0)
             {
-                return AlertAndRedirectBack($"Sản phẩm '{product.ProductName}' hiện đã hết hàng!");
+                string outOfStockMsg = $"Sản phẩm '{product.ProductName}' hiện đã hết hàng!";
+                if (isAjax)
+                {
+                    return Json(new { success = false, message = outOfStockMsg }, JsonRequestBehavior.AllowGet);
+                }
+                return AlertAndRedirectBack(outOfStockMsg);
             }
 
             var cart = GetCart();
@@ -170,8 +182,14 @@ namespace AudioStore.Controllers
                     });
                 }
 
+                string maxStockMsg = $"Không thể thêm quá số lượng tồn kho! Sản phẩm '{product.ProductName}' hiện chỉ còn tối đa {stock} chiếc trong kho (trong giỏ của bạn đã đạt mức tối đa {stock} chiếc).";
+                if (isAjax)
+                {
+                    return Json(new { success = false, message = maxStockMsg, totalItems = cart.Sum(c => c.Quantity) }, JsonRequestBehavior.AllowGet);
+                }
+
                 TempData["CartError"] = $"Kho chỉ còn tối đa {stock} sản phẩm '{product.ProductName}'. Không thể thêm vượt quá số lượng trong kho!";
-                return AlertAndRedirectBack($"Không thể thêm quá số lượng tồn kho! Sản phẩm '{product.ProductName}' hiện chỉ còn tối đa {stock} chiếc trong kho (trong giỏ của bạn đã đạt mức tối đa {stock} chiếc).");
+                return AlertAndRedirectBack(maxStockMsg);
             }
 
             if (existingItem != null)
@@ -190,6 +208,16 @@ namespace AudioStore.Controllers
                 });
             }
 
+            if (isAjax)
+            {
+                return Json(new
+                {
+                    success = true,
+                    message = $"Đã thêm \"{product.ProductName}\" vào giỏ hàng!",
+                    totalItems = cart.Sum(c => c.Quantity)
+                }, JsonRequestBehavior.AllowGet);
+            }
+
             if (Request.UrlReferrer != null)
             {
                 return Redirect(Request.UrlReferrer.ToString());
@@ -197,12 +225,10 @@ namespace AudioStore.Controllers
             return RedirectToAction("Index", "Home");
         }
 
-        // Luồng Mua ngay độc lập (Không cộng dồn vào Session["Cart"])
         public ActionResult BuyNow(int id, int quantity = 1)
         {
             if (!CheckLogin()) return RedirectToAction("Login", "Account");
 
-            // CHẶN ADMIN ĐẶT HÀNG
             if (IsAdmin())
             {
                 return AlertAndRedirectBack("Tài khoản Quản trị viên (Admin) không được phép mua hoặc đặt hàng!");
@@ -243,7 +269,6 @@ namespace AudioStore.Controllers
             return RedirectToAction("Checkout");
         }
 
-        // Cập nhật số lượng sản phẩm trong giỏ
         [HttpPost]
         public ActionResult UpdateQuantity(int id, int quantity)
         {
@@ -282,7 +307,6 @@ namespace AudioStore.Controllers
             return RedirectToAction("Index");
         }
 
-        // Xóa sản phẩm khỏi giỏ
         public ActionResult RemoveFromCart(int id)
         {
             if (!CheckLogin()) return RedirectToAction("Login", "Account");
@@ -296,9 +320,6 @@ namespace AudioStore.Controllers
             return RedirectToAction("Index");
         }
 
-        // ====================================================================
-        // PHẦN 2: LUỒNG THANH TOÁN (HỖ TRỢ CẢ GIỎ HÀNG CHUNG & MUA NGAY)
-        // ====================================================================
         private List<CartItem> GetCurrentCheckoutItems()
         {
             var checkoutNow = Session["CheckoutNow"] as List<CartItem>;
@@ -309,13 +330,11 @@ namespace AudioStore.Controllers
             return GetCart();
         }
 
-        // GET: Hiển thị form thanh toán
         [HttpGet]
         public ActionResult Checkout()
         {
             if (!CheckLogin()) return RedirectToAction("Login", "Account");
 
-            // CHẶN ADMIN TRUY CẬP TRANG THANH TOÁN
             if (IsAdmin())
             {
                 return AlertAndRedirectBack("Tài khoản Quản trị viên (Admin) không được phép đặt hàng!", Url.Action("Index", "Home"));
@@ -327,7 +346,6 @@ namespace AudioStore.Controllers
                 return RedirectToAction("Index", "Home");
             }
 
-            // Tự động điền sẵn Họ tên, Email, SĐT của người dùng đang đăng nhập để thuận tiện
             var model = new CheckoutViewModel
             {
                 PaymentMethod = "COD"
@@ -343,14 +361,12 @@ namespace AudioStore.Controllers
             return View(model);
         }
 
-        // POST: Xử lý khi nhấn nút Đặt hàng
         [HttpPost]
         [ValidateAntiForgeryToken]
         public ActionResult Checkout(CheckoutViewModel model)
         {
             if (!CheckLogin()) return RedirectToAction("Login", "Account");
 
-            // CHẶN ADMIN ĐẶT HÀNG
             if (IsAdmin())
             {
                 return AlertAndRedirectBack("Tài khoản Quản trị viên (Admin) không được phép đặt hàng!", Url.Action("Index", "Home"));
@@ -364,7 +380,6 @@ namespace AudioStore.Controllers
                 return RedirectToAction("Index", "Home");
             }
 
-            // Chuẩn hóa khoảng trắng đầu/cuối trước khi kiểm tra
             if (model != null)
             {
                 model.FullName = model.FullName?.Trim();
@@ -393,7 +408,6 @@ namespace AudioStore.Controllers
                         currentUserId = Convert.ToInt32(Session["UserID"]);
                     }
 
-                    // Kiểm tra tồn kho thực tế trước khi tạo đơn
                     foreach (var item in itemsToCheckout)
                     {
                         var productInDb = db.Products.FirstOrDefault(p => p.ProductID == item.ProductID && p.IsActive == true);
@@ -411,7 +425,6 @@ namespace AudioStore.Controllers
                     decimal finalAmount = totalAmount;
                     string appliedCode = null;
 
-                    // Xử lý mã giảm giá (nếu có)
                     if (!string.IsNullOrEmpty(model.DiscountCode))
                     {
                         var discount = db.DiscountCodes.FirstOrDefault(d => d.Code == model.DiscountCode && d.IsActive == true);
@@ -437,7 +450,6 @@ namespace AudioStore.Controllers
                         }
                     }
 
-                    // A. Lưu đơn hàng vào bảng Orders
                     Orders newOrder = new Orders
                     {
                         UserID = currentUserId,
@@ -453,7 +465,6 @@ namespace AudioStore.Controllers
                     db.Orders.Add(newOrder);
                     db.SaveChanges();
 
-                    // B. Lưu chi tiết đơn hàng (OrderDetails) & Trừ số lượng tồn kho (Products)
                     foreach (var item in itemsToCheckout)
                     {
                         OrderDetails detail = new OrderDetails
@@ -475,7 +486,6 @@ namespace AudioStore.Controllers
                     db.SaveChanges();
                     transaction.Commit();
 
-                    // Dọn sạch Session thanh toán tương ứng
                     if (isBuyNowFlow)
                     {
                         Session["CheckoutNow"] = null;
@@ -496,9 +506,6 @@ namespace AudioStore.Controllers
             }
         }
 
-        // ====================================================================
-        // XỬ LÝ MÃ GIẢM GIÁ (AJAX)
-        // ====================================================================
         [HttpPost]
         public JsonResult ApplyDiscount(string code)
         {
@@ -541,7 +548,6 @@ namespace AudioStore.Controllers
             });
         }
 
-        // Trang báo đặt hàng thành công
         public ActionResult Success()
         {
             return View();
